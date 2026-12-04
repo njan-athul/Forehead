@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forehead Arcade - 4-in-1 Mini Games</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Confetti / Glitter Blast Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        /* Game 1: Tic-Tac-Toe Images */
+        .ttt-cover-bg {
+            background-image: url('Picsart_26-12-04_19-40-15-699.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        .ttt-board-bg {
+            background-image: url('Picsart_26-12-04_19-52-37-159.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        .forehead-grid {
+            top: 9.2%;
+            left: 28%;
+            width: 47.2%;
+            height: 21.8%;
+        }
+
+        /* Game 2: Nokia Snake (Kaloor Stadium) Images */
+        .snake-cover-bg {
+            background-image: url('49.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        .snake-ground-bg {
+            background-image: url('Picsart_26-12-04_19-38-45-646.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        .stadium-arena {
+            top: 10.5%;
+            left: 25.5%;
+            width: 50%;
+            height: 21.5%;
+        }
+
+        /* Game 3 & 4 Menu Space Background */
+        .arcade-menu-space {
+            background-image: url('menu1.png'), linear-gradient(135deg, #18181b 0%, #09090b 100%);
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Pop-in animation */
+        @keyframes popBlast {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popBlast 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen flex flex-col items-center justify-center p-4 select-none overflow-x-hidden">
+
+    <!-- =========================================================
+         1. MAIN ARCADE HOME SCREEN (4-GAME SELECTOR)
+    ========================================================= -->
+    <div id="homeScreen" class="w-full max-w-2xl flex flex-col items-center">
+        <!-- Top Utility Bar -->
+        <div class="w-full flex justify-between items-center mb-4 px-1">
+            <button onclick="toggleSound()" class="sound-btn px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-full text-xs font-bold flex items-center gap-1.5 shadow transition">
+                🔊 Sound: ON
+            </button>
+            <button onclick="toggleAbout(true)" class="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-full text-xs font-bold flex items-center gap-1 shadow transition">
+                ℹ️ About
+            </button>
+        </div>
+
+        <!-- Title Header -->
+        <div class="text-center mb-5">
+            <h1 class="text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-yellow-300 to-cyan-400">
+                FOREHEAD ARCADE
+            </h1>
+            <p class="text-zinc-400 text-xs mt-1">Select a game to start playing</p>
+        </div>
+
+        <!-- Game Cards Grid (1: Tic-Tac-Toe, 2: Nokia Snake, 3: Dino Jump, 4: Bubble Shooter) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+            
+            <!-- 1. Tic-Tac-Toe -->
+            <div onclick="openGameScreen('ttt')" class="group cursor-pointer rounded-2xl overflow-hidden border-2 border-zinc-800 hover:border-rose-500 bg-zinc-900 shadow-xl transition transform hover:-translate-y-1">
+                <div class="relative aspect-[3/4] w-full ttt-cover-bg">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent"></div>
+                    <span class="absolute top-2 right-2 bg-rose-600 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full uppercase shadow">
+                        1
+                    </span>
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5">
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white leading-tight group-hover:text-rose-400 transition">
+                            Tic-Tac-Toe
+                        </h2>
+                        <p class="text-[10px] text-zinc-300 mt-0.5">CPU & 2P</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Nokia Snake -->
+            <div onclick="openGameScreen('snake')" class="group cursor-pointer rounded-2xl overflow-hidden border-2 border-zinc-800 hover:border-emerald-500 bg-zinc-900 shadow-xl transition transform hover:-translate-y-1">
+                <div class="relative aspect-[3/4] w-full snake-cover-bg">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent"></div>
+                    <span class="absolute top-2 right-2 bg-emerald-600 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full uppercase shadow">
+                        2
+                    </span>
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5">
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white leading-tight group-hover:text-emerald-400 transition">
+                            Nokia Snake
+                        </h2>
+                        <p class="text-[10px] text-zinc-300 mt-0.5">Kaloor Stadium</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Dino Jump (Circular Head from 1.png + Dino Body) -->
+            <div onclick="openGameScreen('dino')" class="group cursor-pointer rounded-2xl overflow-hidden border-2 border-zinc-800 hover:border-lime-400 bg-zinc-900 shadow-xl transition transform hover:-translate-y-1">
+                <div class="relative aspect-[3/4] w-full bg-gradient-to-b from-sky-950 via-zinc-900 to-emerald-950 flex flex-col items-center justify-center p-2">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent"></div>
+                    <span class="absolute top-2 right-2 bg-lime-400 text-zinc-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full uppercase shadow">
+                        3
+                    </span>
+                    <div class="relative z-10 flex flex-col items-center mb-5">
+                        <img src="1.png" alt="Dino Head" onerror="this.style.display='none'" class="w-11 h-11 rounded-full object-cover border-2 border-lime-300 shadow-md -mb-2 bg-zinc-800">
+                        <div class="w-9 h-8 bg-emerald-600 border border-lime-300/60 rounded-b-xl rounded-tr-lg flex items-center justify-around px-1">
+                            <span class="w-1.5 h-3 bg-emerald-700 rounded-full translate-y-1"></span>
+                            <span class="w-1.5 h-3 bg-emerald-700 rounded-full translate-y-1"></span>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5 z-10">
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white leading-tight group-hover:text-lime-300 transition">
+                            Dino Jump
+                        </h2>
+                        <p class="text-[10px] text-zinc-300 mt-0.5">Circle Head Run</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Bubble Shooter (Shapes using 1.png to 8.png) -->
+            <div onclick="openGameScreen('bubble')" class="group cursor-pointer rounded-2xl overflow-hidden border-2 border-zinc-800 hover:border-cyan-400 bg-zinc-900 shadow-xl transition transform hover:-translate-y-1">
+                <div class="relative aspect-[3/4] w-full bg-gradient-to-b from-indigo-950 via-slate-900 to-cyan-950 flex flex-col items-center justify-center p-2">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent"></div>
+                    <span class="absolute top-2 right-2 bg-cyan-400 text-zinc-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full uppercase shadow">
+                        4
+                    </span>
+                    <div class="relative z-10 grid grid-cols-3 gap-1.5 mb-5">
+                        <img src="1.png" alt="S1" onerror="this.style.opacity='0.3'" class="w-6 h-6 rounded-full object-cover border border-cyan-300 bg-zinc-800">
+                        <img src="2.png" alt="S2" onerror="this.style.opacity='0.3'" class="w-6 h-6 rounded-md object-cover border border-amber-300 bg-zinc-800">
+                        <img src="3.png" alt="S3" onerror="this.style.opacity='0.3'" class="w-6 h-6 rounded-full object-cover border border-pink-300 bg-zinc-800">
+                        <img src="4.png" alt="S4" onerror="this.style.opacity='0.3'" class="w-6 h-6 rounded-lg object-cover border border-lime-300 bg-zinc-800">
+                        <img src="5.png" alt="S5" onerror="this.style.opacity='0.3'" class="w-6 h-6 rounded-full object-cover border border-purple-300 bg-zinc-800">
+                        <img src="6.png" alt="S6" onerror="this.style.opacity='0.3'" class="w-6 h-6 rounded-sm object-cover border border-rose-300 bg-zinc-800">
+                    </div>
+                    <div class="absolute bottom-2.5 left-2.5 right-2.5 z-10">
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white leading-tight group-hover:text-cyan-300 transition">
+                            Bubble Shooter
+                        </h2>
+                        <p class="text-[10px] text-zinc-300 mt-0.5">Shape Match (1–8)</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- =========================================================
+         2. GAME 1: FOREHEAD TIC-TAC-TOE SCREEN
+    ========================================================= -->
+    <div id="tttScreen" class="hidden flex-col items-center">
+        <div id="tttStartMenu" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-zinc-950/90 backdrop-blur-md">
+            <div class="relative w-[360px] h-[480px] ttt-cover-bg rounded-2xl shadow-2xl overflow-hidden border-2 border-zinc-700 flex flex-col justify-between p-5">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-black/95 pointer-events-none"></div>
+                
+                <div class="relative z-10 flex justify-between items-center">
+                    <button onclick="goHome()" class="px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                        &larr; Home
+                    </button>
+                    <div class="flex gap-1.5">
+                        <button onclick="toggleSound()" class="sound-btn px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                            🔊 ON
+                        </button>
+                        <button onclick="toggleAbout(true)" class="px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                            ℹ️ About
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative z-10 text-center">
+                    <h2 class="text-3xl font-extrabold mb-1 text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-cyan-300">
+                        TIC-TAC-TOE
+                    </h2>
+                    <p class="text-zinc-300 text-xs mb-4">Choose your game mode</p>
+                    <div class="space-y-2.5">
+                        <button onclick="startTTT('cpu')" class="w-full py-3 px-4 bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white font-bold rounded-xl shadow-lg transition transform active:scale-95">
+                            🤖 Play vs Auto-CPU
+                        </button>
+                        <button onclick="startTTT('pvp')" class="w-full py-3 px-4 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-600 text-white font-bold rounded-xl shadow-lg transition transform active:scale-95">
+                            👥 2 Players (Local)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative w-[360px] h-[480px] ttt-board-bg rounded-2xl shadow-2xl overflow-hidden border-2 border-zinc-700">
+            <div id="tttBoard" class="absolute forehead-grid grid grid-cols-3 grid-rows-3">
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="0"></div>
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="1"></div>
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="2"></div>
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="3"></div>
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="4"></div>
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="5"></div>
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="6"></div>
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="7"></div>
+                <div class="cell flex items-center justify-center text-3xl font-black cursor-pointer hover:bg-white/20 transition" data-index="8"></div>
+            </div>
+
+            <div id="tttWinnerPopup" class="hidden absolute inset-0 bg-black/75 backdrop-blur-xs z-30 flex items-center justify-center p-5">
+                <div class="animate-pop bg-gradient-to-b from-zinc-800 to-zinc-900 border-2 border-yellow-400/80 rounded-2xl p-6 text-center shadow-[0_0_40px_rgba(250,204,21,0.4)] w-full">
+                    <div class="text-5xl mb-2">🏆</div>
+                    <h2 class="text-xs uppercase tracking-widest text-yellow-400 font-bold mb-1">Congratulations!</h2>
+                    <p id="tttWinnerText" class="text-2xl font-black text-white mb-2">Player X Wins!</p>
+                    <p id="tttWinnerSub" class="text-zinc-300 text-xs mb-5">Unstoppable forehead champion!</p>
+                    <div class="space-y-2">
+                        <button onclick="resetTTT()" class="w-full py-2.5 px-4 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-zinc-950 font-extrabold rounded-xl shadow-lg transition">
+                            🔄 Play Again
+                        </button>
+                        <button onclick="goHome()" class="w-full py-2 px-4 bg-zinc-700 hover:bg-zinc-600 text-white text-sm font-bold rounded-xl transition">
+                            🏠 All Games
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center w-[360px]">
+            <div id="tttStatus" class="text-lg font-bold mb-2.5 text-zinc-100">Player X's Turn</div>
+            <div class="grid grid-cols-4 gap-2">
+                <button onclick="resetTTT()" class="py-2.5 px-2 bg-rose-600 hover:bg-rose-500 text-xs font-bold rounded-lg shadow transition">Restart</button>
+                <button onclick="goHome()" class="py-2.5 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">🏠 Home</button>
+                <button onclick="toggleSound()" class="sound-btn py-2.5 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">🔊 ON</button>
+                <button onclick="toggleAbout(true)" class="py-2.5 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">ℹ️ About</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         3. GAME 2: NOKIA SNAKE (KALOOR STADIUM EDITION)
+    ========================================================= -->
+    <div id="snakeScreen" class="hidden flex-col items-center">
+        <div id="snakeStartMenu" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-zinc-950/90 backdrop-blur-md">
+            <div class="relative w-[360px] h-[480px] snake-cover-bg rounded-2xl shadow-2xl overflow-hidden border-2 border-zinc-700 flex flex-col justify-between p-5">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-black/95 pointer-events-none"></div>
+                
+                <div class="relative z-10 flex justify-between items-center">
+                    <button onclick="goHome()" class="px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                        &larr; Home
+                    </button>
+                    <div class="flex gap-1.5">
+                        <button onclick="toggleSound()" class="sound-btn px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                            🔊 ON
+                        </button>
+                        <button onclick="toggleAbout(true)" class="px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                            ℹ️ About
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative z-10 text-center">
+                    <span class="inline-block px-2.5 py-0.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold rounded-full mb-1.5">
+                        🏟️ KALOOR STADIUM GROUND
+                    </span>
+                    <h2 class="text-3xl font-black mb-1 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-lime-300">
+                        NOKIA SNAKE
+                    </h2>
+                    <p class="text-zinc-300 text-xs mb-4">Classic retro snake inside Kaloor Stadium!</p>
+                    
+                    <div class="space-y-2">
+                        <button onclick="startSnake(160)" class="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-white font-bold rounded-xl shadow-lg transition transform active:scale-95">
+                            🐍 Normal Speed
+                        </button>
+                        <button onclick="startSnake(105)" class="w-full py-2.5 px-4 bg-zinc-800/90 hover:bg-zinc-700 border border-emerald-500/50 text-emerald-300 font-bold rounded-xl shadow-lg transition transform active:scale-95">
+                            ⚡ Pro Stadium Speed
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative w-[360px] h-[480px] snake-ground-bg rounded-2xl shadow-2xl overflow-hidden border-2 border-zinc-700">
+            <div class="absolute top-2.5 left-3 right-3 flex justify-between items-center z-20 pointer-events-none">
+                <span class="bg-black/70 border border-emerald-500/50 px-2.5 py-0.5 rounded-full text-xs font-bold text-emerald-300">
+                    Score: <span id="snakeScore">0</span>
+                </span>
+                <span class="bg-black/70 border border-yellow-500/50 px-2.5 py-0.5 rounded-full text-xs font-bold text-yellow-300">
+                    Best: <span id="snakeHighScore">0</span>
+                </span>
+            </div>
+
+            <div class="absolute stadium-arena rounded-md border-2 border-zinc-900 bg-[#9bbc0f]/85 shadow-inner overflow-hidden">
+                <canvas id="snakeCanvas" width="180" height="104" class="w-full h-full block"></canvas>
+            </div>
+
+            <div id="snakeGameOverPopup" class="hidden absolute inset-0 bg-black/80 backdrop-blur-xs z-30 flex items-center justify-center p-5">
+                <div class="animate-pop bg-gradient-to-b from-zinc-800 to-zinc-900 border-2 border-emerald-400/80 rounded-2xl p-6 text-center shadow-[0_0_40px_rgba(16,185,129,0.4)] w-full">
+                    <div id="snakeEndEmoji" class="text-5xl mb-2">🏟️</div>
+                    <h2 id="snakeEndTitle" class="text-xs uppercase tracking-widest text-emerald-400 font-bold mb-1">Full Time!</h2>
+                    <p id="snakeFinalScoreText" class="text-2xl font-black text-white mb-1">Score: 0</p>
+                    <p id="snakeEndSub" class="text-zinc-300 text-xs mb-5">Great run at Kaloor Stadium!</p>
+                    
+                    <div class="space-y-2">
+                        <button onclick="resetSnake()" class="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-zinc-950 font-extrabold rounded-xl shadow-lg transition">
+                            🔄 Play Again
+                        </button>
+                        <button onclick="goHome()" class="w-full py-2 px-4 bg-zinc-700 hover:bg-zinc-600 text-white text-sm font-bold rounded-xl transition">
+                            🏠 All Games
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3 w-[360px] flex flex-col items-center">
+            <div class="grid grid-cols-3 gap-1.5 w-44 mb-3">
+                <div></div>
+                <button onclick="changeSnakeDir('UP')" class="py-2.5 bg-zinc-800 hover:bg-zinc-700 active:bg-emerald-600 border border-zinc-600 rounded-lg font-black text-sm shadow">▲</button>
+                <div></div>
+                <button onclick="changeSnakeDir('LEFT')" class="py-2.5 bg-zinc-800 hover:bg-zinc-700 active:bg-emerald-600 border border-zinc-600 rounded-lg font-black text-sm shadow">◀</button>
+                <button onclick="changeSnakeDir('DOWN')" class="py-2.5 bg-zinc-800 hover:bg-zinc-700 active:bg-emerald-600 border border-zinc-600 rounded-lg font-black text-sm shadow">▼</button>
+                <button onclick="changeSnakeDir('RIGHT')" class="py-2.5 bg-zinc-800 hover:bg-zinc-700 active:bg-emerald-600 border border-zinc-600 rounded-lg font-black text-sm shadow">▶</button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 w-full">
+                <button onclick="resetSnake()" class="py-2 px-2 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold rounded-lg shadow transition">Restart</button>
+                <button onclick="goHome()" class="py-2 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">🏠 Home</button>
+                <button onclick="toggleSound()" class="sound-btn py-2 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">🔊 ON</button>
+                <button onclick="toggleAbout(true)" class="py-2 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">ℹ️ About</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         4. GAME 3: DINO JUMP (DINO BODY + CIRCLE HEAD 1.PNG + MENU1.PNG)
+    ========================================================= -->
+    <div id="dinoScreen" class="hidden flex-col items-center">
+        <!-- Menu Space using menu1.png -->
+        <div id="dinoStartMenu" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-zinc-950/90 backdrop-blur-md">
+            <div class="relative w-[360px] h-[480px] arcade-menu-space rounded-2xl shadow-2xl overflow-hidden border-2 border-zinc-700 flex flex-col justify-between p-5">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/25 to-black/95 pointer-events-none"></div>
+
+                <div class="relative z-10 flex justify-between items-center">
+                    <button onclick="goHome()" class="px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                        &larr; Home
+                    </button>
+                    <div class="flex gap-1.5">
+                        <button onclick="toggleSound()" class="sound-btn px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                            🔊 ON
+                        </button>
+                        <button onclick="toggleAbout(true)" class="px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                            ℹ️ About
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative z-10 text-center">
+                    <span class="inline-block px-2.5 py-0.5 bg-lime-400/20 border border-lime-300/50 text-lime-300 text-[10px] font-bold rounded-full mb-1.5">
+                        🦕 DINO BODY + CIRCLE HEAD (1.PNG)
+                    </span>
+                    <h2 class="text-3xl font-black mb-1 text-transparent bg-clip-text bg-gradient-to-r from-lime-300 to-emerald-400">
+                        DINO JUMP
+                    </h2>
+                    <p class="text-zinc-200 text-xs mb-4">Jump over obstacles & score high!</p>
+                    <button onclick="startDinoGame()" class="w-full py-3 px-4 bg-gradient-to-r from-lime-500 to-emerald-500 hover:from-lime-400 hover:to-emerald-400 text-zinc-950 font-extrabold rounded-xl shadow-lg transition transform active:scale-95">
+                        🚀 Start Dino Jump
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dino Playable Arena -->
+        <div class="relative w-[360px] h-[480px] rounded-2xl shadow-2xl overflow-hidden border-2 border-zinc-700 bg-gradient-to-b from-sky-900 via-slate-900 to-zinc-950">
+            <div class="absolute top-2.5 left-3 right-3 flex justify-between items-center z-20 pointer-events-none">
+                <span class="bg-black/70 border border-lime-400/50 px-2.5 py-0.5 rounded-full text-xs font-bold text-lime-300">
+                    Score: <span id="dinoScore">0</span>
+                </span>
+                <span class="bg-black/70 border border-yellow-400/50 px-2.5 py-0.5 rounded-full text-xs font-bold text-yellow-300">
+                    Best: <span id="dinoHighScore">0</span>
+                </span>
+            </div>
+
+            <canvas id="dinoCanvas" width="360" height="480" class="w-full h-full block cursor-pointer" onclick="triggerDinoJump()"></canvas>
+
+            <div id="dinoGameOverPopup" class="hidden absolute inset-0 bg-black/80 backdrop-blur-xs z-30 flex items-center justify-center p-5">
+                <div class="animate-pop bg-gradient-to-b from-zinc-800 to-zinc-900 border-2 border-lime-400/80 rounded-2xl p-6 text-center shadow-[0_0_40px_rgba(163,230,53,0.35)] w-full">
+                    <div id="dinoEndEmoji" class="text-5xl mb-2">🦕</div>
+                    <h2 id="dinoEndTitle" class="text-xs uppercase tracking-widest text-lime-400 font-bold mb-1">Run Ended!</h2>
+                    <p id="dinoFinalScoreText" class="text-2xl font-black text-white mb-1">Score: 0</p>
+                    <p id="dinoEndSub" class="text-zinc-300 text-xs mb-5">Tap Jump or Spacebar to try again!</p>
+                    <div class="space-y-2">
+                        <button onclick="resetDinoGame()" class="w-full py-2.5 px-4 bg-gradient-to-r from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 text-zinc-950 font-extrabold rounded-xl shadow-lg transition">
+                            🔄 Run Again
+                        </button>
+                        <button onclick="goHome()" class="w-full py-2 px-4 bg-zinc-700 hover:bg-zinc-600 text-white text-sm font-bold rounded-xl transition">
+                            🏠 All Games
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3 w-[360px] flex flex-col gap-2">
+            <button onclick="triggerDinoJump()" class="w-full py-3 bg-gradient-to-r from-lime-500 to-emerald-500 hover:from-lime-400 hover:to-emerald-400 active:scale-98 text-zinc-950 font-black text-sm rounded-xl shadow transition">
+                ⬆️ JUMP (Tap Arena or Space)
+            </button>
+            <div class="grid grid-cols-4 gap-2 w-full">
+                <button onclick="resetDinoGame()" class="py-2 px-2 bg-lime-600 hover:bg-lime-500 text-xs font-bold rounded-lg shadow transition">Restart</button>
+                <button onclick="goHome()" class="py-2 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">🏠 Home</button>
+                <button onclick="toggleSound()" class="sound-btn py-2 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">🔊 ON</button>
+                <button onclick="toggleAbout(true)" class="py-2 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">ℹ️ About</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         5. GAME 4: BUBBLE SHOOTER (SHAPES USING 1.PNG TO 8.PNG + MENU1.PNG)
+    ========================================================= -->
+    <div id="bubbleScreen" class="hidden flex-col items-center">
+        <!-- Menu Space using menu1.png -->
+        <div id="bubbleStartMenu" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-zinc-950/90 backdrop-blur-md">
+            <div class="relative w-[360px] h-[480px] arcade-menu-space rounded-2xl shadow-2xl overflow-hidden border-2 border-zinc-700 flex flex-col justify-between p-5">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/25 to-black/95 pointer-events-none"></div>
+
+                <div class="relative z-10 flex justify-between items-center">
+                    <button onclick="goHome()" class="px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                        &larr; Home
+                    </button>
+                    <div class="flex gap-1.5">
+                        <button onclick="toggleSound()" class="sound-btn px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                            🔊 ON
+                        </button>
+                        <button onclick="toggleAbout(true)" class="px-3 py-1.5 bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-600 rounded-full text-xs font-bold shadow transition">
+                            ℹ️ About
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative z-10 text-center">
+                    <span class="inline-block px-2.5 py-0.5 bg-cyan-400/20 border border-cyan-300/50 text-cyan-300 text-[10px] font-bold rounded-full mb-1.5">
+                        🔷 DIFFERENT SHAPES (1.PNG – 8.PNG)
+                    </span>
+                    <h2 class="text-3xl font-black mb-1 text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-purple-400">
+                        BUBBLE SHOOTER
+                    </h2>
+                    <p class="text-zinc-200 text-xs mb-4">Aim & shoot matching shape bubbles (3+ pop)!</p>
+                    <button onclick="startBubbleGame()" class="w-full py-3 px-4 bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-zinc-950 font-extrabold rounded-xl shadow-lg transition transform active:scale-95">
+                        🎯 Start Bubble Shooter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bubble Shooter Arena -->
+        <div class="relative w-[360px] h-[480px] rounded-2xl shadow-2xl overflow-hidden border-2 border-zinc-700 bg-gradient-to-b from-indigo-950 via-slate-900 to-zinc-950">
+            <div class="absolute top-2.5 left-3 right-3 flex justify-between items-center z-20 pointer-events-none">
+                <span class="bg-black/70 border border-cyan-400/50 px-2.5 py-0.5 rounded-full text-xs font-bold text-cyan-300">
+                    Score: <span id="bubbleScore">0</span>
+                </span>
+                <span class="bg-black/70 border border-purple-400/50 px-2.5 py-0.5 rounded-full text-xs font-bold text-purple-300">
+                    Shots: <span id="bubbleShots">0</span>
+                </span>
+                <span class="bg-black/70 border border-yellow-400/50 px-2.5 py-0.5 rounded-full text-xs font-bold text-yellow-300">
+                    Best: <span id="bubbleHighScore">0</span>
+                </span>
+            </div>
+
+            <canvas id="bubbleCanvas" width="360" height="480" class="w-full h-full block cursor-crosshair"></canvas>
+
+            <div id="bubbleEndPopup" class="hidden absolute inset-0 bg-black/80 backdrop-blur-xs z-30 flex items-center justify-center p-5">
+                <div class="animate-pop bg-gradient-to-b from-zinc-800 to-zinc-900 border-2 border-cyan-400/80 rounded-2xl p-6 text-center shadow-[0_0_40px_rgba(34,211,238,0.35)] w-full">
+                    <div id="bubbleEndEmoji" class="text-5xl mb-2">🎯</div>
+                    <h2 id="bubbleEndTitle" class="text-xs uppercase tracking-widest text-cyan-400 font-bold mb-1">Board Cleared!</h2>
+                    <p id="bubbleFinalScoreText" class="text-2xl font-black text-white mb-1">Score: 0</p>
+                    <p id="bubbleEndSub" class="text-zinc-300 text-xs mb-5">Great aim with shapes 1–8!</p>
+                    <div class="space-y-2">
+                        <button onclick="resetBubbleGame()" class="w-full py-2.5 px-4 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-zinc-950 font-extrabold rounded-xl shadow-lg transition">
+                            🔄 Play Again
+                        </button>
+                        <button onclick="goHome()" class="w-full py-2 px-4 bg-zinc-700 hover:bg-zinc-600 text-white text-sm font-bold rounded-xl transition">
+                            🏠 All Games
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3 text-center w-[360px]">
+            <div id="bubbleStatus" class="text-xs font-bold mb-2 text-cyan-300">Tap or click above the shooter to fire!</div>
+            <div class="grid grid-cols-4 gap-2 w-full">
+                <button onclick="resetBubbleGame()" class="py-2.5 px-2 bg-cyan-500 hover:bg-cyan-400 text-zinc-950 text-xs font-extrabold rounded-lg shadow transition">Restart</button>
+                <button onclick="goHome()" class="py-2.5 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">🏠 Home</button>
+                <button onclick="toggleSound()" class="sound-btn py-2.5 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">🔊 ON</button>
+                <button onclick="toggleAbout(true)" class="py-2.5 px-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold rounded-lg shadow transition">ℹ️ About</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         6. SHARED ABOUT MODAL (GAME INFO + YOUR INSTAGRAM LINKS)
+    ========================================================= -->
+    <div id="aboutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="animate-pop bg-zinc-800 border border-zinc-600 rounded-2xl max-w-sm w-full p-5 shadow-2xl text-left max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-zinc-700 pb-3 mb-3">
+                <h2 class="text-lg font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-cyan-300">
+                    ℹ️ About Games & Creator
+                </h2>
+                <button onclick="toggleAbout(false)" class="text-zinc-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+            
+            <div class="space-y-2 text-xs text-zinc-300 mb-4">
+                <div class="bg-zinc-900/70 p-3 rounded-xl border border-zinc-700/70 space-y-1.5">
+                    <p><strong class="text-rose-400">1. Tic-Tac-Toe:</strong> Play vs Bot or 2P with sequential move sounds and win/draw audio.</p>
+                    <p><strong class="text-emerald-400">2. Nokia Snake:</strong> Retro snake at Kaloor Stadium using Arrow keys or D-Pad.</p>
+                    <p><strong class="text-lime-300">3. Dino Jump:</strong> Dino body with circular head (1.png) jumping obstacles.</p>
+                    <p><strong class="text-cyan-300">4. Bubble Shooter:</strong> Shoot matching shape bubbles (1.png to 8.png) to clear the board.</p>
+                </div>
+            </div>
+
+            <div class="border-t border-zinc-700 pt-3">
+                <h3 class="text-xs uppercase tracking-wider text-zinc-400 font-bold mb-2.5">👨‍💻 About Me</h3>
+                <div class="space-y-2">
+                    <a href="https://www.instagram.com/njan.athull?evlk=MWppbW9kMnY4NDFwZQ==" target="_blank" rel="noopener noreferrer" 
+                       class="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-purple-600/20 via-pink-600/20 to-orange-500/20 hover:from-purple-600/35 hover:to-orange-500/35 border border-pink-500/40 transition group">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-lg">📸</span>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-pink-300 transition">@njan.athull</div>
+                                <div class="text-[10px] text-zinc-400">Main Instagram Account</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-semibold text-pink-400">Follow &rarr;</span>
+                    </a>
+
+                    <a href="https://www.instagram.com/pluck.fx?dmpr=eDBwZzloNjUyMDkz" target="_blank" rel="noopener noreferrer" 
+                       class="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-cyan-600/20 to-blue-600/20 hover:from-cyan-600/35 hover:to-blue-600/35 border border-cyan-500/40 transition group">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-lg">🎬</span>
+                            <div>
+                                <div class="text-xs font-bold text-white group-hover:text-cyan-300 transition">@pluck.fx</div>
+                                <div class="text-[10px] text-zinc-400">Second Instagram Account</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-semibold text-cyan-400">Follow &rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            <button onclick="toggleAbout(false)" class="mt-4 w-full py-2.5 bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white text-sm font-bold rounded-xl shadow transition">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. AUDIO SYSTEM (MP3 FILES + SYNTH FALLBACK)
+        // =========================================================
+        const moveSoundFiles = ['move1.mp3', 'move2.mp3', 'move3.mp3'];
+        let moveSoundStep = 0;
+        let isSoundOn = true;
+
+        const winAudioFile = new Audio('win.mp3');
+        const drawAudioFile = new Audio('draw.mp3');
+        const eatAudioFile = new Audio('eat.mp3');
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSynthTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.14) {
+            if (!isSoundOn) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playSequentialMoveSound() {
+            if (!isSoundOn) return;
+            const currentIndex = moveSoundStep;
+            moveSoundStep = (moveSoundStep + 1) % moveSoundFiles.length;
+
+            const audio = new Audio(moveSoundFiles[currentIndex]);
+            audio.play().catch(() => {
+                const stepTones = [
+                    [300, 500, 0.08, 'sine'],
+                    [420, 650, 0.08, 'triangle'],
+                    [540, 820, 0.09, 'sine']
+                ];
+                const [f1, f2, dur, type] = stepTones[currentIndex];
+                playSynthTone(f1, f2, dur, type, 0.16);
+            });
+        }
+
+        function playWinSound() {
+            if (!isSoundOn) return;
+            winAudioFile.currentTime = 0;
+            winAudioFile.play().catch(() => {
+                playSynthTone(523.25, 523.25, 0.12, 'triangle', 0.18);
+                setTimeout(() => playSynthTone(659.25, 659.25, 0.12, 'triangle', 0.18), 120);
+                setTimeout(() => playSynthTone(783.99, 1046.5, 0.25, 'triangle', 0.2), 240);
+            });
+        }
+
+        function playDrawSound() {
+            if (!isSoundOn) return;
+            drawAudioFile.currentTime = 0;
+            drawAudioFile.play().catch(() => {
+                playSynthTone(320, 240, 0.18, 'sine', 0.14);
+            });
+        }
+
+        function playEatSound() {
+            if (!isSoundOn) return;
+            eatAudioFile.currentTime = 0;
+            eatAudioFile.play().catch(() => {
+                playSynthTone(450, 900, 0.1, 'square', 0.12);
+            });
+        }
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            if (!isSoundOn) {
+                winAudioFile.pause();
+                drawAudioFile.pause();
+                eatAudioFile.pause();
+            }
+            document.querySelectorAll('.sound-btn').forEach(btn => {
+                const isLong = btn.textContent.includes('Sound');
+                btn.textContent = isSoundOn ? (isLong ? '🔊 Sound: ON' : '🔊 ON') : (isLong ? '🔇 Sound: OFF' : '🔇 OFF');
+                btn.classList.toggle('border-red-500', !isSoundOn);
+                btn.classList.toggle('text-zinc-400', !isSoundOn);
+            });
+        }
+
+        // =========================================================
+        // 2. NAVIGATION & GLITTER BLAST
+        // =========================================================
+        const homeScreen = document.getElementById('homeScreen');
+        const tttScreen = document.getElementById('tttScreen');
+        const snakeScreen = document.getElementById('snakeScreen');
+        const dinoScreen = document.getElementById('dinoScreen');
+        const bubbleScreen = document.getElementById('bubbleScreen');
+        const aboutModal = document.getElementById('aboutModal');
+
+        function toggleAbout(show) {
+            aboutModal.classList.toggle('hidden', !show);
+        }
+
+        function openGameScreen(game) {
+            homeScreen.classList.add('hidden');
+            if (game === 'ttt') {
+                tttScreen.classList.remove('hidden');
+                tttScreen.classList.add('flex');
+                document.getElementById('tttStartMenu').classList.remove('hidden');
+            } else if (game === 'snake') {
+                snakeScreen.classList.remove('hidden');
+                snakeScreen.classList.add('flex');
+                document.getElementById('snakeStartMenu').classList.remove('hidden');
+            } else if (game === 'dino') {
+                dinoScreen.classList.remove('hidden');
+                dinoScreen.classList.add('flex');
+                document.getElementById('dinoStartMenu').classList.remove('hidden');
+            } else if (game === 'bubble') {
+                bubbleScreen.classList.remove('hidden');
+                bubbleScreen.classList.add('flex');
+                document.getElementById('bubbleStartMenu').classList.remove('hidden');
+            }
+        }
+
+        function goHome() {
+            tttActive = false;
+            clearInterval(snakeInterval);
+            stopDinoLoop();
+            stopBubbleLoop();
+
+            [tttScreen, snakeScreen, dinoScreen, bubbleScreen].forEach(scr => {
+                scr.classList.add('hidden');
+                scr.classList.remove('flex');
+            });
+            document.getElementById('tttWinnerPopup').classList.add('hidden');
+            document.getElementById('snakeGameOverPopup').classList.add('hidden');
+            document.getElementById('dinoGameOverPopup').classList.add('hidden');
+            document.getElementById('bubbleEndPopup').classList.add('hidden');
+
+            homeScreen.classList.remove('hidden');
+        }
+
+        function triggerGlitterBlast() {
+            const colors = ['#FFD700', '#FF2A2A', '#00E5FF', '#FFFFFF', '#10B981', '#A855F7'];
+            confetti({ particleCount: 95, spread: 80, origin: { y: 0.55 }, colors, zIndex: 100 });
+            setTimeout(() => {
+                confetti({ particleCount: 50, angle: 60, spread: 60, origin: { x: 0, y: 0.65 }, colors, zIndex: 100 });
+                confetti({ particleCount: 50, angle: 120, spread: 60, origin: { x: 1, y: 0.65 }, colors, zIndex: 100 });
+            }, 150);
+        }
+
+        // =========================================================
+        // 3. TIC-TAC-TOE LOGIC
+        // =========================================================
+        const tttCells = document.querySelectorAll('#tttBoard .cell');
+        const tttStatus = document.getElementById('tttStatus');
+        const tttWinnerPopup = document.getElementById('tttWinnerPopup');
+
+        let tttMode = 'cpu';
+        let tttPlayer = 'X';
+        let tttState = ["", "", "", "", "", "", "", "", ""];
+        let tttActive = false;
+        let tttCpuThinking = false;
+
+        const winLines = [
+            [0,1,2], [3,4,5], [6,7,8],
+            [0,3,6], [1,4,7], [2,5,8],
+            [0,4,8], [2,4,6]
+        ];
+
+        function startTTT(mode) {
+            tttMode = mode;
+            document.getElementById('tttStartMenu').classList.add('hidden');
+            resetTTT();
+        }
+
+        function handleTTTClick(e) {
+            if (tttCpuThinking || !tttActive) return;
+            const idx = parseInt(e.target.getAttribute('data-index'));
+            if (tttState[idx] !== "") return;
+
+            makeTTTMove(idx, tttPlayer);
+
+            if (tttActive && tttMode === 'cpu' && tttPlayer === 'O') {
+                tttCpuThinking = true;
+                tttStatus.textContent = "Bot is thinking...";
+                setTimeout(makeTTTCpuMove, 450);
+            }
+        }
+
+        function makeTTTMove(idx, player) {
+            tttState[idx] = player;
+            const cell = tttCells[idx];
+            cell.textContent = player;
+            cell.classList.add(player === 'X' ? 'text-red-500' : 'text-cyan-400', 'drop-shadow-[0_2px_2px_rgba(0,0,0,0.9)]');
+            
+            playSequentialMoveSound();
+            checkTTTResult();
+        }
+
+        function makeTTTCpuMove() {
+            if (!tttActive) return;
+            const empty = tttState.map((v, i) => v === "" ? i : null).filter(v => v !== null);
+            if (empty.length > 0) {
+                const move = getTTTSmartMove() ?? empty[Math.floor(Math.random() * empty.length)];
+                makeTTTMove(move, 'O');
+            }
+            tttCpuThinking = false;
+        }
+
+        function getTTTSmartMove() {
+            for (let p of ['O', 'X']) {
+                for (let [a, b, c] of winLines) {
+                    const line = [tttState[a], tttState[b], tttState[c]];
+                    if (line.filter(v => v === p).length === 2 && line.includes("")) {
+                        if (tttState[a] === "") return a;
+                        if (tttState[b] === "") return b;
+                        if (tttState[c] === "") return c;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function checkTTTResult() {
+            const won = winLines.some(([a, b, c]) => tttState[a] && tttState[a] === tttState[b] && tttState[a] === tttState[c]);
+            if (won) {
+                const isBotWin = (tttMode === 'cpu' && tttPlayer === 'O');
+                tttActive = false;
+
+                if (isBotWin) {
+                    tttStatus.textContent = "🤖 Bot Wins! You Lost.";
+                    playDrawSound();
+                } else {
+                    const label = `Player ${tttPlayer}`;
+                    tttStatus.textContent = `🎉 ${label} Wins!`;
+                    playWinSound();
+                    triggerGlitterBlast();
+
+                    document.getElementById('tttWinnerText').textContent = `🎉 ${label} Wins!`;
+                    document.getElementById('tttWinnerSub').textContent = "Unstoppable forehead champion!";
+                    tttWinnerPopup.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (!tttState.includes("")) {
+                tttStatus.textContent = "🤝 It's a Draw!";
+                tttActive = false;
+                playDrawSound();
+                return;
+            }
+
+            tttPlayer = tttPlayer === 'X' ? 'O' : 'X';
+            tttStatus.textContent = (tttMode === 'cpu' && tttPlayer === 'O') ? "Bot's Turn (O)" : `Player ${tttPlayer}'s Turn`;
+        }
+
+        function resetTTT() {
+            tttPlayer = 'X';
+            tttState = ["", "", "", "", "", "", "", "", ""];
+            tttActive = true;
+            tttCpuThinking = false;
+            moveSoundStep = 0;
+            tttWinnerPopup.classList.add('hidden');
+            tttStatus.textContent = "Player X's Turn";
+            tttCells.forEach(c => {
+                c.textContent = "";
+                c.classList.remove('text-red-500', 'text-cyan-400', 'drop-shadow-[0_2px_2px_rgba(0,0,0,0.9)]');
+            });
+        }
+
+        tttCells.forEach(c => c.addEventListener('click', handleTTTClick));
+
+        // =========================================================
+        // 4. NOKIA SNAKE (KALOOR STADIUM EDITION) LOGIC
+        // =========================================================
+        const canvas = document.getElementById('snakeCanvas');
+        const ctx = canvas.getContext('2d');
+        const gridSize = 8;
+        const tileCountX = Math.floor(canvas.width / gridSize);
+        const tileCountY = Math.floor(canvas.height / gridSize);
+
+        let snake = [];
+        let food = { x: 10, y: 6 };
+        let dx = 1, dy = 0, nextDx = 1, nextDy = 0;
+        let snakeScore = 0;
+        let snakeHighScore = localStorage.getItem('kaloorSnakeBest') || 0;
+        let snakeSpeed = 150;
+        let snakeInterval = null;
+
+        document.getElementById('snakeHighScore').textContent = snakeHighScore;
+
+        function startSnake(speed) {
+            snakeSpeed = speed;
+            document.getElementById('snakeStartMenu').classList.add('hidden');
+            resetSnake();
+        }
+
+        function resetSnake() {
+            clearInterval(snakeInterval);
+            document.getElementById('snakeGameOverPopup').classList.add('hidden');
+            snake = [
+                { x: 6, y: 6 },
+                { x: 5, y: 6 },
+                { x: 4, y: 6 }
+            ];
+            dx = 1; dy = 0; nextDx = 1; nextDy = 0;
+            snakeScore = 0;
+            moveSoundStep = 0;
+            document.getElementById('snakeScore').textContent = snakeScore;
+            spawnFood();
+            snakeInterval = setInterval(gameLoopSnake, snakeSpeed);
+        }
+
+        function spawnFood() {
+            food = {
+                x: Math.floor(Math.random() * tileCountX),
+                y: Math.floor(Math.random() * tileCountY)
+            };
+            if (snake.some(seg => seg.x === food.x && seg.y === food.y)) spawnFood();
+        }
+
+        function changeSnakeDir(dir) {
+            let changed = false;
+            if (dir === 'UP' && dy === 0) { nextDx = 0; nextDy = -1; changed = true; }
+            if (dir === 'DOWN' && dy === 0) { nextDx = 0; nextDy = 1; changed = true; }
+            if (dir === 'LEFT' && dx === 0) { nextDx = -1; nextDy = 0; changed = true; }
+            if (dir === 'RIGHT' && dx === 0) { nextDx = 1; nextDy = 0; changed = true; }
+            if (changed) playSequentialMoveSound();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!snakeScreen.classList.contains('hidden')) {
+                if (e.key === 'ArrowUp' || e.key === 'w') changeSnakeDir('UP');
+                if (e.key === 'ArrowDown' || e.key === 's') changeSnakeDir('DOWN');
+                if (e.key === 'ArrowLeft' || e.key === 'a') changeSnakeDir('LEFT');
+                if (e.key === 'ArrowRight' || e.key === 'd') changeSnakeDir('RIGHT');
+            } else if (!dinoScreen.classList.contains('hidden')) {
+                if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w') {
+                    e.preventDefault();
+                    triggerDinoJump();
+                }
+            }
+        });
+
+        function gameLoopSnake() {
+            dx = nextDx;
+            dy = nextDy;
+
+            let headX = (snake[0].x + dx + tileCountX) % tileCountX;
+            let headY = (snake[0].y + dy + tileCountY) % tileCountY;
+
+            if (snake.some(seg => seg.x === headX && seg.y === headY)) {
+                endSnakeGame();
+                return;
+            }
+
+            snake.unshift({ x: headX, y: headY });
+
+            if (headX === food.x && headY === food.y) {
+                snakeScore += 10;
+                document.getElementById('snakeScore').textContent = snakeScore;
+                playEatSound();
+                spawnFood();
+            } else {
+                snake.pop();
+            }
+
+            drawSnake();
+        }
+
+        function drawSnake() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(15, 56, 15, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 2);
+            ctx.lineTo(canvas.width / 2, canvas.height - 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f380f';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize / 2, food.y * gridSize + gridSize / 2, gridSize / 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            snake.forEach((seg, index) => {
+                ctx.fillStyle = index === 0 ? '#082208' : '#0f380f';
+                ctx.fillRect(seg.x * gridSize + 0.5, seg.y * gridSize + 0.5, gridSize - 1, gridSize - 1);
+            });
+        }
+
+        function endSnakeGame() {
+            clearInterval(snakeInterval);
+            const isNewRecord = snakeScore > snakeHighScore && snakeScore > 0;
+            
+            if (isNewRecord) {
+                snakeHighScore = snakeScore;
+                localStorage.setItem('kaloorSnakeBest', snakeHighScore);
+                document.getElementById('snakeHighScore').textContent = snakeHighScore;
+                document.getElementById('snakeEndEmoji').textContent = '🏆';
+                document.getElementById('snakeEndTitle').textContent = 'New Stadium Record!';
+                document.getElementById('snakeEndSub').textContent = 'King of Kaloor Stadium!';
+                playWinSound();
+                triggerGlitterBlast();
+            } else {
+                document.getElementById('snakeEndEmoji').textContent = '🏟️';
+                document.getElementById('snakeEndTitle').textContent = 'Full Time!';
+                document.getElementById('snakeEndSub').textContent = 'Great run at Kaloor Stadium!';
+                playDrawSound();
+            }
+
+            document.getElementById('snakeFinalScoreText').textContent = `Score: ${snakeScore}`;
+            document.getElementById('snakeGameOverPopup').classList.remove('hidden');
+        }
+
+        // =========================================================
+        // 5. DINO JUMP (DINO BODY + CIRCLE HEAD 1.PNG) LOGIC
+        // =========================================================
+        const dinoCanvas = document.getElementById('dinoCanvas');
+        const dinoCtx = dinoCanvas.getContext('2d');
+        const dinoHeadImg = new Image();
+        dinoHeadImg.src = '1.png';
+        let dinoHeadLoaded = false;
+        dinoHeadImg.onload = () => { dinoHeadLoaded = true; };
+
+        const groundY = 395;
+        let dinoAnimId = null;
+        let dinoActive = false;
+        let dinoScore = 0;
+        let dinoHighScore = localStorage.getItem('dinoCircleBest') || 0;
+        let dinoSpeed = 5.2;
+        let obstacles = [];
+        let obstacleTimer = 0;
+
+        const dino = {
+            x: 68,
+            y: groundY,
+            vy: 0,
+            gravity: 0.72,
+            jumpForce: -13.5,
+            grounded: true,
+            legFrame: 0
+        };
+
+        document.getElementById('dinoHighScore').textContent = dinoHighScore;
+
+        function stopDinoLoop() {
+            dinoActive = false;
+            if (dinoAnimId) cancelAnimationFrame(dinoAnimId);
+        }
+
+        function startDinoGame() {
+            document.getElementById('dinoStartMenu').classList.add('hidden');
+            resetDinoGame();
+        }
+
+        function resetDinoGame() {
+            stopDinoLoop();
+            document.getElementById('dinoGameOverPopup').classList.add('hidden');
+            dino.x = 68;
+            dino.y = groundY;
+            dino.vy = 0;
+            dino.grounded = true;
+            dino.legFrame = 0;
+            obstacles = [];
+            obstacleTimer = 50;
+            dinoScore = 0;
+            dinoSpeed = 5.2;
+            moveSoundStep = 0;
+            dinoActive = true;
+            document.getElementById('dinoScore').textContent = dinoScore;
+            dinoLoop();
+        }
+
+        function triggerDinoJump() {
+            if (!dinoActive || !dino.grounded) return;
+            dino.vy = dino.jumpForce;
+            dino.grounded = false;
+            playSequentialMoveSound();
+        }
+
+        function dinoLoop() {
+            if (!dinoActive) return;
+
+            // Physics
+            dino.vy += dino.gravity;
+            dino.y += dino.vy;
+            if (dino.y >= groundY) {
+                dino.y = groundY;
+                dino.vy = 0;
+                dino.grounded = true;
+            }
+            if (dino.grounded) {
+                dino.legFrame = (dino.legFrame + 0.25) % 2;
+            }
+
+            // Spawn obstacles
+            obstacleTimer--;
+            if (obstacleTimer <= 0) {
+                const isTall = Math.random() > 0.55;
+                obstacles.push({
+                    x: dinoCanvas.width + 15,
+                    w: isTall ? 24 : 28,
+                    h: isTall ? 46 : 30,
+                    passed: false
+                });
+                obstacleTimer = Math.floor(Math.random() * 45) + 65;
+            }
+
+            // Move & check collision
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.x -= dinoSpeed;
+
+                // Hitbox around dino body + head
+                const dinoLeft = dino.x - 16;
+                const dinoRight = dino.x + 18;
+                const dinoTop = dino.y - 66;
+                const dinoBottom = dino.y;
+
+                if (
+                    dinoRight > obs.x + 4 &&
+                    dinoLeft < obs.x + obs.w - 4 &&
+                    dinoBottom > groundY - obs.h + 4 &&
+                    dinoTop < groundY
+                ) {
+                    endDinoGame();
+                    return;
+                }
+
+                if (!obs.passed && obs.x + obs.w < dinoLeft) {
+                    obs.passed = true;
+                    dinoScore += 1;
+                    document.getElementById('dinoScore').textContent = dinoScore;
+                    if (dinoScore % 5 === 0) dinoSpeed = Math.min(10.5, dinoSpeed + 0.35);
+                }
+
+                if (obs.x + obs.w < -20) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            drawDinoScene();
+            dinoAnimId = requestAnimationFrame(dinoLoop);
+        }
+
+        function drawDinoScene() {
+            dinoCtx.clearRect(0, 0, dinoCanvas.width, dinoCanvas.height);
+
+            // Ground line
+            dinoCtx.fillStyle = '#10b981';
+            dinoCtx.fillRect(0, groundY, dinoCanvas.width, 4);
+            dinoCtx.fillStyle = '#064e3b';
+            dinoCtx.fillRect(0, groundY + 4, dinoCanvas.width, dinoCanvas.height - groundY - 4);
+
+            // Draw Dino Body (torso, tail, legs)
+            const bodyX = dino.x - 14;
+            const bodyY = dino.y - 36;
+
+            // Tail
+            dinoCtx.fillStyle = '#059669';
+            dinoCtx.beginPath();
+            dinoCtx.moveTo(bodyX, bodyY + 8);
+            dinoCtx.lineTo(bodyX - 14, bodyY - 4);
+            dinoCtx.lineTo(bodyX, bodyY + 22);
+            dinoCtx.closePath();
+            dinoCtx.fill();
+
+            // Torso
+            dinoCtx.fillStyle = '#10b981';
+            dinoCtx.beginPath();
+            dinoCtx.roundRect(bodyX, bodyY, 28, 26, 8);
+            dinoCtx.fill();
+
+            // Little arm
+            dinoCtx.fillStyle = '#34d399';
+            dinoCtx.fillRect(bodyX + 20, bodyY + 11, 8, 5);
+
+            // Animated legs
+            dinoCtx.fillStyle = '#047857';
+            const leg1Offset = dino.grounded ? (Math.floor(dino.legFrame) === 0 ? 0 : -4) : -3;
+            const leg2Offset = dino.grounded ? (Math.floor(dino.legFrame) === 1 ? 0 : -4) : -3;
+            dinoCtx.fillRect(bodyX + 4, bodyY + 24, 7, 12 + leg1Offset);
+            dinoCtx.fillRect(bodyX + 16, bodyY + 24, 7, 12 + leg2Offset);
+
+            // Circular Head using 1.png
+            const headRadius = 18;
+            const headCenterX = dino.x + 4;
+            const headCenterY = bodyY - 10;
+
+            dinoCtx.save();
+            dinoCtx.beginPath();
+            dinoCtx.arc(headCenterX, headCenterY, headRadius, 0, Math.PI * 2);
+            dinoCtx.closePath();
+            dinoCtx.clip();
+
+            if (dinoHeadLoaded) {
+                dinoCtx.drawImage(
+                    dinoHeadImg,
+                    headCenterX - headRadius,
+                    headCenterY - headRadius,
+                    headRadius * 2,
+                    headRadius * 2
+                );
+            } else {
+                dinoCtx.fillStyle = '#a3e635';
+                dinoCtx.fillRect(headCenterX - headRadius, headCenterY - headRadius, headRadius * 2, headRadius * 2);
+            }
+            dinoCtx.restore();
+
+            // Circular border around head
+            dinoCtx.strokeStyle = '#bef264';
+            dinoCtx.lineWidth = 2.5;
+            dinoCtx.beginPath();
+            dinoCtx.arc(headCenterX, headCenterY, headRadius, 0, Math.PI * 2);
+            dinoCtx.stroke();
+
+            // Draw Obstacles (Cactus / Barrier blocks)
+            obstacles.forEach(obs => {
+                dinoCtx.fillStyle = '#f43f5e';
+                dinoCtx.beginPath();
+                dinoCtx.roundRect(obs.x, groundY - obs.h, obs.w, obs.h, 5);
+                dinoCtx.fill();
+                dinoCtx.strokeStyle = '#fda4af';
+                dinoCtx.lineWidth = 1.5;
+                dinoCtx.stroke();
+            });
+        }
+
+        function endDinoGame() {
+            stopDinoLoop();
+            const isNewBest = dinoScore > dinoHighScore && dinoScore > 0;
+            if (isNewBest) {
+                dinoHighScore = dinoScore;
+                localStorage.setItem('dinoCircleBest', dinoHighScore);
+                document.getElementById('dinoHighScore').textContent = dinoHighScore;
+                document.getElementById('dinoEndEmoji').textContent = '🏆';
+                document.getElementById('dinoEndTitle').textContent = 'New Best Jump!';
+                document.getElementById('dinoEndSub').textContent = 'Awesome dino run!';
+                playWinSound();
+                triggerGlitterBlast();
+            } else {
+                document.getElementById('dinoEndEmoji').textContent = '🦕';
+                document.getElementById('dinoEndTitle').textContent = 'Run Ended!';
+                document.getElementById('dinoEndSub').textContent = 'Try again to beat your record!';
+                playDrawSound();
+            }
+            document.getElementById('dinoFinalScoreText').textContent = `Score: ${dinoScore}`;
+            document.getElementById('dinoGameOverPopup').classList.remove('hidden');
+        }
+
+        // =========================================================
+        // 6. BUBBLE SHOOTER (SHAPES USING 1.PNG TO 8.PNG) LOGIC
+        // =========================================================
+        const bubbleCanvas = document.getElementById('bubbleCanvas');
+        const bubbleCtx = bubbleCanvas.getContext('2d');
+
+        // Load shape images 1.png through 8.png with distinct geometric clip shapes
+        const shapeConfigs = [
+            { src: '1.png', shape: 'circle', accent: '#38bdf8' },
+            { src: '2.png', shape: 'diamond', accent: '#fbbf24' },
+            { src: '3.png', shape: 'hexagon', accent: '#f472b6' },
+            { src: '4.png', shape: 'square', accent: '#a3e635' },
+            { src: '5.png', shape: 'triangle', accent: '#c084fc' },
+            { src: '6.png', shape: 'octagon', accent: '#fb7185' },
+            { src: '7.png', shape: 'pill', accent: '#2dd4bf' },
+            { src: '8.png', shape: 'star', accent: '#fb923c' }
+        ];
+
+        const shapeImages = shapeConfigs.map(cfg => {
+            const img = new Image();
+            img.src = cfg.src;
+            return { img, loaded: false, shape: cfg.shape, accent: cfg.accent };
+        });
+        shapeImages.forEach(item => {
+            item.img.onload = () => { item.loaded = true; };
+        });
+
+        const bubbleRadius = 18;
+        const bubbleCols = 9; // 9 * 36 = 324px inside 360px canvas
+        const gridOffsetX = (bubbleCanvas.width - bubbleCols * bubbleRadius * 2) / 2 + bubbleRadius;
+        const gridOffsetY = 58;
+
+        let bubbleGrid = []; // 2D array: null or { type: 0..7, x, y }
+        let activeShot = null; // { type, x, y, vx, vy }
+        let currentShooterType = 0;
+        let nextShooterType = 1;
+        let aimAngle = -Math.PI / 2;
+        let bubbleScore = 0;
+        let bubbleShots = 0;
+        let bubbleHighScore = localStorage.getItem('bubbleShapeBest') || 0;
+        let bubbleAnimId = null;
+        let bubbleActive = false;
+
+        document.getElementById('bubbleHighScore').textContent = bubbleHighScore;
+
+        function stopBubbleLoop() {
+            bubbleActive = false;
+            if (bubbleAnimId) cancelAnimationFrame(bubbleAnimId);
+        }
+
+        function startBubbleGame() {
+            document.getElementById('bubbleStartMenu').classList.add('hidden');
+            resetBubbleGame();
+        }
+
+        function resetBubbleGame() {
+            stopBubbleLoop();
+            document.getElementById('bubbleEndPopup').classList.add('hidden');
+            bubbleScore = 0;
+            bubbleShots = 0;
+            activeShot = null;
+            aimAngle = -Math.PI / 2;
+            moveSoundStep = 0;
+            bubbleActive = true;
+
+            document.getElementById('bubbleScore').textContent = bubbleScore;
+            document.getElementById('bubbleShots').textContent = bubbleShots;
+            document.getElementById('bubbleStatus').textContent = "Match 3+ same shape bubbles to pop!";
+
+            // Create 4 initial rows of shape bubbles (0..7)
+            bubbleGrid = [];
+            for (let r = 0; r < 6; r++) {
+                const row = [];
+                for (let c = 0; c < bubbleCols; c++) {
+                    if (r < 4) {
+                        const type = Math.floor(Math.random() * shapeConfigs.length);
+                        row.push({
+                            type,
+                            x: gridOffsetX + c * bubbleRadius * 2,
+                            y: gridOffsetY + r * bubbleRadius * 1.85
+                        });
+                    } else {
+                        row.push(null);
+                    }
+                }
+                bubbleGrid.push(row);
+            }
+
+            currentShooterType = pickAvailableType();
+            nextShooterType = pickAvailableType();
+            bubbleLoop();
+        }
+
+        function pickAvailableType() {
+            const existing = [];
+            bubbleGrid.forEach(row => row.forEach(cell => {
+                if (cell) existing.push(cell.type);
+            }));
+            if (existing.length === 0) return Math.floor(Math.random() * shapeConfigs.length);
+            return existing[Math.floor(Math.random() * existing.length)];
+        }
+
+        function updateAimFromEvent(e) {
+            const rect = bubbleCanvas.getBoundingClientRect();
+            const scaleX = bubbleCanvas.width / rect.width;
+            const scaleY = bubbleCanvas.height / rect.height;
+            const px = (e.clientX - rect.left) * scaleX;
+            const py = (e.clientY - rect.top) * scaleY;
+
+            const sx = bubbleCanvas.width / 2;
+            const sy = bubbleCanvas.height - 46;
+            let angle = Math.atan2(py - sy, px - sx);
+            // Clamp upward angle between -165 deg and -15 deg
+            const minA = (-165 * Math.PI) / 180;
+            const maxA = (-15 * Math.PI) / 180;
+            if (angle > 0) angle = px < sx ? minA : maxA;
+            aimAngle = Math.max(minA, Math.min(maxA, angle));
+        }
+
+        bubbleCanvas.addEventListener('pointermove', updateAimFromEvent);
+        bubbleCanvas.addEventListener('pointerdown', (e) => {
+            if (!bubbleActive || activeShot) return;
+            updateAimFromEvent(e);
+            const sx = bubbleCanvas.width / 2;
+            const sy = bubbleCanvas.height - 46;
+            const speed = 9.5;
+            activeShot = {
+                type: currentShooterType,
+                x: sx,
+                y: sy,
+                vx: Math.cos(aimAngle) * speed,
+                vy: Math.sin(aimAngle) * speed
+            };
+            bubbleShots++;
+            document.getElementById('bubbleShots').textContent = bubbleShots;
+            playSequentialMoveSound();
+        });
+
+        function bubbleLoop() {
+            if (!bubbleActive) return;
+
+            if (activeShot) {
+                activeShot.x += activeShot.vx;
+                activeShot.y += activeShot.vy;
+
+                // Wall bounce
+                if (activeShot.x - bubbleRadius < 12) {
+                    activeShot.x = 12 + bubbleRadius;
+                    activeShot.vx *= -1;
+                } else if (activeShot.x + bubbleRadius > bubbleCanvas.width - 12) {
+                    activeShot.x = bubbleCanvas.width - 12 - bubbleRadius;
+                    activeShot.vx *= -1;
+                }
+
+                // Ceiling or collision with existing bubble
+                let attached = false;
+                if (activeShot.y - bubbleRadius <= gridOffsetY - bubbleRadius / 2) {
+                    attached = true;
+                } else {
+                    for (let r = 0; r < bubbleGrid.length; r++) {
+                        for (let c = 0; c < bubbleCols; c++) {
+                            const cell = bubbleGrid[r][c];
+                            if (cell) {
+                                const dist = Math.hypot(activeShot.x - cell.x, activeShot.y - cell.y);
+                                if (dist < bubbleRadius * 1.85) {
+                                    attached = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (attached) break;
+                    }
+                }
+
+                if (attached) {
+                    snapAndResolveShot(activeShot);
+                    activeShot = null;
+                    currentShooterType = nextShooterType;
+                    nextShooterType = pickAvailableType();
+                }
+            }
+
+            drawBubbleScene();
+            bubbleAnimId = requestAnimationFrame(bubbleLoop);
+        }
+
+        function snapAndResolveShot(shot) {
+            let bestR = Math.max(0, Math.min(bubbleGrid.length - 1, Math.round((shot.y - gridOffsetY) / (bubbleRadius * 1.85))));
+            let bestC = Math.max(0, Math.min(bubbleCols - 1, Math.round((shot.x - gridOffsetX) / (bubbleRadius * 2))));
+
+            // Find nearest empty slot if occupied
+            if (bubbleGrid[bestR][bestC]) {
+                let minDist = Infinity;
+                for (let r = 0; r < bubbleGrid.length; r++) {
+                    for (let c = 0; c < bubbleCols; c++) {
+                        if (!bubbleGrid[r][c]) {
+                            const cx = gridOffsetX + c * bubbleRadius * 2;
+                            const cy = gridOffsetY + r * bubbleRadius * 1.85;
+                            const d = Math.hypot(shot.x - cx, shot.y - cy);
+                            if (d < minDist) {
+                                minDist = d;
+                                bestR = r;
+                                bestC = c;
+                            }
+                        }
+                    }
+                }
+            }
+
+            bubbleGrid[bestR][bestC] = {
+                type: shot.type,
+                x: gridOffsetX + bestC * bubbleRadius * 2,
+                y: gridOffsetY + bestR * bubbleRadius * 1.85
+            };
+
+            // Find connected matching shape cluster
+            const cluster = findMatchingCluster(bestR, bestC, shot.type);
+            if (cluster.length >= 3) {
+                cluster.forEach(([r, c]) => {
+                    bubbleGrid[r][c] = null;
+                });
+                bubbleScore += cluster.length * 10;
+                document.getElementById('bubbleScore').textContent = bubbleScore;
+                document.getElementById('bubbleStatus').textContent = `💥 Popped ${cluster.length} shape bubbles! +${cluster.length * 10}`;
+                playEatSound();
+            } else {
+                document.getElementById('bubbleStatus').textContent = "Aim for 3+ matching shapes!";
+            }
+
+            // Check win (all cleared) or loss (reached bottom row)
+            const remaining = bubbleGrid.flat().filter(Boolean).length;
+            if (remaining === 0) {
+                endBubbleGame(true);
+                return;
+            }
+            if (bubbleGrid[bubbleGrid.length - 1].some(Boolean)) {
+                endBubbleGame(false);
+            }
+        }
+
+        function findMatchingCluster(startR, startC, targetType) {
+            const visited = new Set();
+            const stack = [[startR, startC]];
+            const matches = [];
+
+            while (stack.length > 0) {
+                const [r, c] = stack.pop();
+                const key = `${r},${c}`;
+                if (visited.has(key)) continue;
+                visited.add(key);
+
+                const cell = bubbleGrid[r]?.[c];
+                if (!cell || cell.type !== targetType) continue;
+                matches.push([r, c]);
+
+                const neighbors = [
+                    [r - 1, c], [r + 1, c],
+                    [r, c - 1], [r, c + 1]
+                ];
+                neighbors.forEach(([nr, nc]) => {
+                    if (nr >= 0 && nr < bubbleGrid.length && nc >= 0 && nc < bubbleCols) {
+                        if (!visited.has(`${nr},${nc}`)) stack.push([nr, nc]);
+                    }
+                });
+            }
+            return matches;
+        }
+
+        // Draws images 1.png - 8.png clipped into different shapes
+        function drawShapedAsset(ctx, typeIndex, cx, cy, radius) {
+            const item = shapeImages[typeIndex] || shapeImages[0];
+            ctx.save();
+            ctx.beginPath();
+
+            switch (item.shape) {
+                case 'circle':
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    break;
+                case 'square':
+                    ctx.roundRect(cx - radius * 0.85, cy - radius * 0.85, radius * 1.7, radius * 1.7, 4);
+                    break;
+                case 'diamond':
+                    ctx.moveTo(cx, cy - radius * 1.05);
+                    ctx.lineTo(cx + radius * 1.05, cy);
+                    ctx.lineTo(cx, cy + radius * 1.05);
+                    ctx.lineTo(cx - radius * 1.05, cy);
+                    ctx.closePath();
+                    break;
+                case 'triangle':
+                    ctx.moveTo(cx, cy - radius * 1.05);
+                    ctx.lineTo(cx + radius, cy + radius * 0.85);
+                    ctx.lineTo(cx - radius, cy + radius * 0.85);
+                    ctx.closePath();
+                    break;
+                case 'hexagon':
+                    for (let i = 0; i < 6; i++) {
+                        const a = (Math.PI / 3) * i - Math.PI / 2;
+                        const px = cx + radius * 0.95 * Math.cos(a);
+                        const py = cy + radius * 0.95 * Math.sin(a);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    break;
+                case 'octagon':
+                    for (let i = 0; i < 8; i++) {
+                        const a = (Math.PI / 4) * i + Math.PI / 8;
+                        const px = cx + radius * 0.95 * Math.cos(a);
+                        const py = cy + radius * 0.95 * Math.sin(a);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    break;
+                case 'pill':
+                    ctx.roundRect(cx - radius, cy - radius * 0.68, radius * 2, radius * 1.36, radius * 0.68);
+                    break;
+                case 'star':
+                default:
+                    for (let i = 0; i < 10; i++) {
+                        const r = i % 2 === 0 ? radius : radius * 0.52;
+                        const a = (Math.PI / 5) * i - Math.PI / 2;
+                        const px = cx + r * Math.cos(a);
+                        const py = cy + r * Math.sin(a);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    break;
+            }
+
+            ctx.clip();
+            if (item.loaded) {
+                ctx.drawImage(item.img, cx - radius, cy - radius, radius * 2, radius * 2);
+            } else {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(typeIndex + 1), cx, cy);
+            }
+            ctx.restore();
+
+            // Outline border in shape accent color
+            ctx.strokeStyle = item.accent;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function drawBubbleScene() {
+            bubbleCtx.clearRect(0, 0, bubbleCanvas.width, bubbleCanvas.height);
+
+            // Draw grid shape bubbles
+            for (let r = 0; r < bubbleGrid.length; r++) {
+                for (let c = 0; c < bubbleCols; c++) {
+                    const cell = bubbleGrid[r][c];
+                    if (cell) {
+                        drawShapedAsset(bubbleCtx, cell.type, cell.x, cell.y, bubbleRadius - 1.5);
+                    }
+                }
+            }
+
+            // Draw active shot
+            if (activeShot) {
+                drawShapedAsset(bubbleCtx, activeShot.type, activeShot.x, activeShot.y, bubbleRadius - 1.5);
+            }
+
+            // Draw aim line & shooter at bottom
+            const sx = bubbleCanvas.width / 2;
+            const sy = bubbleCanvas.height - 46;
+
+            if (!activeShot && bubbleActive) {
+                bubbleCtx.save();
+                bubbleCtx.setLineDash([5, 5]);
+                bubbleCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                bubbleCtx.lineWidth = 2;
+                bubbleCtx.beginPath();
+                bubbleCtx.moveTo(sx, sy);
+                bubbleCtx.lineTo(sx + Math.cos(aimAngle) * 90, sy + Math.sin(aimAngle) * 90);
+                bubbleCtx.stroke();
+                bubbleCtx.restore();
+            }
+
+            drawShapedAsset(bubbleCtx, currentShooterType, sx, sy, bubbleRadius);
+
+            // Next bubble preview on left
+            bubbleCtx.fillStyle = '#94a3b8';
+            bubbleCtx.font = 'bold 10px sans-serif';
+            bubbleCtx.fillText('NEXT', 22, sy - 22);
+            drawShapedAsset(bubbleCtx, nextShooterType, 36, sy, bubbleRadius * 0.72);
+        }
+
+        function endBubbleGame(cleared) {
+            stopBubbleLoop();
+            const isNewBest = bubbleScore > bubbleHighScore && bubbleScore > 0;
+            if (isNewBest) {
+                bubbleHighScore = bubbleScore;
+                localStorage.setItem('bubbleShapeBest', bubbleHighScore);
+                document.getElementById('bubbleHighScore').textContent = bubbleHighScore;
+            }
+
+            if (cleared || isNewBest) {
+                document.getElementById('bubbleEndEmoji').textContent = '🏆';
+                document.getElementById('bubbleEndTitle').textContent = cleared ? 'Board Cleared!' : 'New Shape Record!';
+                document.getElementById('bubbleEndSub').textContent = 'Sharp shooter!';
+                playWinSound();
+                triggerGlitterBlast();
+            } else {
+                document.getElementById('bubbleEndEmoji').textContent = '🎯';
+                document.getElementById('bubbleEndTitle').textContent = 'Round Over!';
+                document.getElementById('bubbleEndSub').textContent = 'Clear all shape bubbles for a glitter blast!';
+                playDrawSound();
+            }
+
+            document.getElementById('bubbleFinalScoreText').textContent = `Score: ${bubbleScore}`;
+            document.getElementById('bubbleEndPopup').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
